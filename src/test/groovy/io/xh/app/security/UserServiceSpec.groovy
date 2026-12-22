@@ -23,31 +23,7 @@ class UserServiceSpec extends Specification implements ServiceUnitTest<UserServi
         service.list(true)*.email == ['alice@example.com']
     }
 
-    def 'a first login from an ID token creates the user'() {
-        when:
-        def user = service.getOrCreateFromTokenResult(
-            new TokenValidationResult(email: 'carol@example.com', name: 'Carol', picture: 'http://pic')
-        )
-
-        then:
-        user.id != null
-        user.username == 'carol@example.com'
-        user.profilePicUrl == 'http://pic'
-        User.count() == 3
-    }
-
-    def 'a returning user is updated from the token'() {
-        when:
-        def user = service.getOrCreateFromTokenResult(
-            new TokenValidationResult(email: 'alice@example.com', name: 'Alice Smith')
-        )
-
-        then:
-        user.name == 'Alice Smith'
-        User.count() == 2
-    }
-
-    def 'passwords are stored encrypted and checked, never for OAuth-only users'() {
+    def 'passwords are stored encrypted and checked, never for users without one'() {
         expect:
         service.find('alice@example.com').password != 'pw'
         service.find('alice@example.com').checkPassword('pw')

@@ -45,7 +45,7 @@ You have already read these steps, so carry on after the script deletes this fil
 Show a short summary of the changes, then go through the decisions the script cannot make. Do not make them unasked.
 
 - **Database**: replace in-memory H2. See `DBConfig.groovy`, `build.gradle` and `.env.template`.
-- **Auth**: replace the bootstrap admin with the app's OAuth provider. See `AuthModel.ts` and `AuthenticationService.groovy`.
+- **Auth**: the app starts with a local password login. Before production, add an OAuth provider in `AuthModel.ts` and `AuthenticationService.groovy`. Toolbox has working examples for Auth0 and Entra ID.
 - **Cluster networking**: `ClusterConfig.groovy` holds settings for XH's own AWS network. Change them before the first deployment.
 - **AG Grid license**: goes in the `jsLicenses` config.
 - **Icons**: replace the favicons in `client-app/public/`.

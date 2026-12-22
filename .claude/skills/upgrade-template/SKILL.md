@@ -31,7 +31,7 @@ Some traps:
 ## 4. Compare with current standards
 
 - **AI tooling:** compare `.mcp.json`, `.claude/settings.json` and `CLAUDE.md` with what `xh:onboard-app` and its templates produce now.
-- **Toolbox:** diff the build, config, CI, Docker and auth files both repos share. Take general fixes, not Toolbox features.
+- **Toolbox:** diff the build, config, CI, Docker and auth files both repos share. Take general fixes, not Toolbox features. The template has no OAuth provider on purpose.
 - **Docs:** fix old names, commands and versions in `README.md` and `CLAUDE.md`.
 
 ## 5. Verify

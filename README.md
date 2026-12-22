@@ -39,10 +39,15 @@ This app runs "out of the box" after cloning, and so includes a few default conf
     * The included `DBConfig.groovy` includes some MySQL-based configuration - contact XH for help
       modifying this appropriately for use with another database.
 
-* Code to perform OAuth authentication is included with an Auth0 (https://auth0.com/) client, but
-  the default configuration deactivates that and creates a bootstrapped local admin user with a
-  password. You will quickly want to connect to the OAuth provider (or other authentication scheme)
-  of your choice and remove both the bootstrap routine and support for user passwords.
+* The only login is a local admin user with a password, created at startup. The server accepts
+  passwords only when `APP_HOISTAPP_USE_PASSWORD_LOGIN=true`, which `.env.template` sets for local
+  development. Do not set it in production.
+    * Before production, add your OAuth provider or another authentication scheme in `AuthModel.ts`
+      and `AuthenticationService.groovy`. Then remove the bootstrap routine and support for user
+      passwords.
+    * Hoist has clients for Auth0 and Microsoft Entra ID in `@xh/hoist/security`. Your server must
+      validate the tokens they provide. [Toolbox](https://github.com/xh/toolbox) has working
+      examples for both providers.
 
 * AG Grid (https://www.ag-grid.com/) ships with both its Community and Enterprise modules
   registered in `Bootstrap.ts`. Enterprise is **not optional for a standard Hoist app** - the

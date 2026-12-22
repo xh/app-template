@@ -11,13 +11,13 @@ class User implements HoistUser {
     /** Email as username */
     String email
 
-    /** Nullable password - set for local (non-Oauth) users only. */
+    /** Nullable password - set for local password logins only. */
     String password
 
     /** First/last display name. */
     String name
 
-    /** External URL to profile pic - provided for Oauth users only. */
+    /** External URL to profile pic. */
     String profilePicUrl
 
     boolean enabled = true

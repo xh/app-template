@@ -87,9 +87,6 @@ dependencies {
     // A hoist-core checkout in xh-checkouts.local.json replaces this version - see settings.gradle.
     implementation "io.xh:hoist-core:$hoistCoreVersion"
 
-    // For server-side JWT validation in `AuthZeroTokenService`.
-    implementation "org.bitbucket.b_c:jose4j:0.9.7"
-
     // Database drivers - H2 for temporary in-memory DB with `USE_H2=true` in .env,
     // MySQL for deployed instances or more stateful local workstation setups.
     // Any database supported by GORM should work, including Postgres, SQL Server, etc.

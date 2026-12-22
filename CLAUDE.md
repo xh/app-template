@@ -21,9 +21,8 @@ This is a Hoist application. It pairs a Grails 8 / Groovy / Spring Boot backend,
 `hoist-core` framework, with a TypeScript / React / MobX frontend, built on the `@xh/hoist`
 framework.
 
-It starts from a deliberately small surface: one example tab, one example controller, an Auth0 OAuth
-scaffold, and the boilerplate config that Hoist requires. The Auth0 scaffold is off by default in
-favor of a bootstrapped local-admin login. See **README.md** for the "Important Caveats" (H2
+It starts from a deliberately small surface: one example tab, one example controller, a local
+password login, and the boilerplate config that Hoist requires. It includes no OAuth provider. See **README.md** for the "Important Caveats" (H2
 in-memory DB, password auth, unlicensed AG Grid Enterprise) and the "Next Steps" checklist.
 
 Two framework plugins are central to work in this repo:
@@ -390,8 +389,8 @@ The top heading of `CHANGELOG.md` is a bare `## <x.y>-SNAPSHOT - unreleased`. Wr
   the right `modelClass`, `componentClass`, `authModelClass`, and `containerClass`.
 - **`app/`** - The default desktop app: `AppModel.ts` (state, routing, tab definitions) and
   `AppComponent.ts` (UI shell with `appBar` + `tabContainer`). Tabs live in `app/<tab>/`.
-- **`core/`** - Shared cross-app code, including `core/security/AuthModel.ts` for the OAuth /
-  bootstrap-admin login flow.
+- **`core/`** - Shared cross-app code, including `core/security/AuthModel.ts` for the login
+  flow.
 - **`Bootstrap.ts`** - AG Grid module registration, Highcharts feature registration, and
   TypeScript module augmentation that adds app services and properties to `XHApi` and `HoistUser`.
 
@@ -402,8 +401,8 @@ Components render UI. Services are singleton classes for data fetching and busin
 
 - **`controllers/`** - REST controllers extending `BaseController` from hoist-core.
 - **`services/`** - Business logic extending `BaseService`. The services under
-  `services/io/xh/app/security/` (AuthenticationService, UserService, RoleService, and others)
-  scaffold OAuth and role wiring.
+  `services/io/xh/app/security/` (AuthenticationService, UserService, RoleService)
+  handle login, users and roles.
 - **`domain/`** - GORM domain classes. The template ships only `User`.
 - **`init/`** - `Application.groovy` (Spring Boot entry point), `BootStrap.groovy` (initial config
   and bootstrap-admin user creation), `ClusterConfig.groovy` (Hazelcast), and `LogbackConfig.groovy`
@@ -424,8 +423,10 @@ them to the app as **instance configs**, readable through
 The README has the full checklist. Highlights:
 
 - Swap H2 for a real database. Update `runtime.groovy` / `DBConfig.groovy` and `.env`.
-- Replace bootstrap-admin auth with your real auth provider. The Auth0 scaffold in `AuthModel.ts`
-  (client) and `AuthenticationService.groovy` (server) is wired but off by default.
+- Replace the local password login with your real auth provider, in `AuthModel.ts` (client) and
+  `AuthenticationService.groovy` (server). Toolbox has working examples for Auth0 and Entra ID. The
+  server accepts passwords only when `APP_HOISTAPP_USE_PASSWORD_LOGIN=true`. Never set it in
+  production.
 - AG Grid Enterprise is already a dependency, registered in `Bootstrap.ts`, because the Admin
   Console's tree grids need it. Add your license key to the `jsLicenses` config under `agGrid` to
   clear the evaluation watermark.

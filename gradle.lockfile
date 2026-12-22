@@ -234,7 +234,6 @@ org.apache.tomcat:tomcat-jdbc:11.0.27=compileClasspath,grailsCliDetect,integrati
 org.apache.tomcat:tomcat-juli:11.0.27=compileClasspath,grailsCliDetect,integrationTestCompileClasspath,integrationTestRuntimeClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 org.apache.xmlbeans:xmlbeans:5.4.1=compileClasspath,grailsCliDetect,integrationTestCompileClasspath,integrationTestRuntimeClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 org.apiguardian:apiguardian-api:1.1.2=integrationTestCompileClasspath,testCompileClasspath
-org.bitbucket.b_c:jose4j:0.9.7=compileClasspath,grailsCliDetect,integrationTestCompileClasspath,integrationTestRuntimeClasspath,productionRuntimeClasspath,runtimeClasspath,testCompileClasspath,testRuntimeClasspath
 org.codehaus.plexus:plexus-cipher:2.0=profile
 org.codehaus.plexus:plexus-interpolation:1.29=profile
 org.codehaus.plexus:plexus-sec-dispatcher:2.0=profile
