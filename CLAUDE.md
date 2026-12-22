@@ -4,17 +4,27 @@ This file provides guidance to AI coding agents working in this repository.
 
 ## Project Overview
 
+<!-- template:start -->
 This repo is the **Hoist Application Template**, a minimal scaffold that runs out of the box and
-starts a new Hoist application. It pairs a Grails 8 / Groovy / Spring Boot backend, built on the
+starts a new Hoist application. Two project skills cover the main tasks:
+
+- **`init-app`** - the first step in a new app. It sets the app code, name and package, then deletes
+  the template-only parts of the repo.
+- **`upgrade-template`** - for maintainers. It moves the template to the latest Hoist releases.
+
+Text that only the template needs goes between `template:start` and `template:end` comments, in this
+file and in `README.md`. `init-app` removes those blocks. After you add a file that names the app or
+its package, run `.claude/skills/upgrade-template/verify.sh`, which tests a new app end to end.
+
+<!-- template:end -->
+This is a Hoist application. It pairs a Grails 8 / Groovy / Spring Boot backend, built on the
 `hoist-core` framework, with a TypeScript / React / MobX frontend, built on the `@xh/hoist`
 framework.
 
-The template ships a deliberately small surface: one example tab, one example controller, an Auth0
-OAuth scaffold, and the boilerplate config that Hoist requires. The Auth0 scaffold is off by
-default in favor of a bootstrapped local-admin login. See **README.md** for the "Important Caveats"
-(H2 in-memory DB, password auth, unlicensed AG Grid Enterprise) and the "Next Steps" checklist
-(renaming `appCode`, repackaging from `io.xh.app`, swapping in a real database). Run through that
-checklist for every fresh clone.
+It starts from a deliberately small surface: one example tab, one example controller, an Auth0 OAuth
+scaffold, and the boilerplate config that Hoist requires. The Auth0 scaffold is off by default in
+favor of a bootstrapped local-admin login. See **README.md** for the "Important Caveats" (H2
+in-memory DB, password auth, unlicensed AG Grid Enterprise) and the "Next Steps" checklist.
 
 Two framework plugins are central to work in this repo:
 
@@ -37,8 +47,8 @@ produce real bugs.
 
 The reference tools come from Hoist Docs: one MCP server, `hoist-docs` in `.mcp.json`, run from
 the `@xh/hoist-docs` dev dependency of `client-app`. It answers for the Hoist versions this app has
-installed: hoist-react from `client-app/node_modules`, and hoist-core for the `hoistCoreVersion` in
-`gradle.properties`, fetched once from Maven Central. Its tools are `mcp__hoist-docs__*`. Pass
+installed: hoist-react from `client-app/node_modules`, and hoist-core at the version in
+`gradle.lockfile`, fetched once from Maven Central. Its tools are `mcp__hoist-docs__*`. Pass
 `library: "react"` for client code and `library: "core"` for server code, because some names, such
 as `Timer`, exist in both.
 
@@ -103,7 +113,7 @@ directly. A linked model that implements `doLoadAsync` loads on mount.
 
 **HoistService.** Singleton services, installed during app init and accessed through `XH`:
 ```typescript
-XH.fetchJson({url: 'api/data'});            // FetchService alias
+XH.fetchJson({url: 'data'});                // FetchService alias. Adds the `/api/` prefix by default
 XH.getConf('featureFlag', false);            // ConfigService alias
 XH.getPref('pageSize', 50);                  // PrefService alias
 XH.<yourCustomService>.<yourMethodAsync>();  // Your app's services, registered during app init
@@ -128,13 +138,15 @@ This app uses TC39 decorators. Every `@observable`, `@observableRef`, `@bindable
 **HoistModel** is the core state holder:
 ```typescript
 class UserListModel extends HoistModel {
+    override persistWith = {localStorageKey: 'userList'};
+
     @observableRef accessor users: User[] = [];
     @bindable accessor selectedUserId: string = null;
     @bindable @persist accessor showInactive = false;
     @managed detailModel = new UserDetailModel();
 
     override async doLoadAsync(loadSpec: LoadSpec) {
-        const users = await XH.fetchJson({url: 'api/users'}, {loadSpec});
+        const users = await XH.fetchJson({url: 'users'}, {loadSpec});
         runInAction(() => this.users = users);
     }
 }
@@ -153,7 +165,8 @@ class UserListModel extends HoistModel {
 | `@action` | Mark method as state-modifying | No |
 
 **Decorator pitfalls:**
-1. **Forgetting `accessor`.** The field compiles but silently stops reacting.
+1. **Forgetting `accessor`.** `tsc` can miss it. A dev build throws when the class loads. A
+   production build skips that check, and the field silently stops reacting.
 2. **`@persist` before the MobX decorator.** Write `@bindable @persist accessor x`. A reversed
    pair logs a console error and the field stops persisting, with no type error.
 3. **Adding MobX setup calls to a constructor.** TC39 decorators register themselves. A
@@ -175,9 +188,12 @@ them with `library: "core"`. For topics the docs do not cover, read the existing
 
 ### `xh@hoist-ai` (Hoist AI plugin)
 
-Provides the `using-hoist-react-reference`, `using-hoist-core-reference`, `hoist-upgrade`,
-`onboard-app`, and `clear-writing` skills. Claude Code fetches it from `github:xh/hoist-ai`, through
-`extraKnownMarketplaces` in `.claude/settings.json`, on first use.
+Provides skills for Hoist work: `using-hoist-react-reference`, `using-hoist-core-reference`,
+`dev-servers`, `setup-worktree`, `hoist-upgrade`, `onboard-app`, `clear-writing` and `right-size`.
+
+`.claude/settings.json` enables the plugin and keeps it current, but does not install it. Each
+developer installs it once per machine. If no `xh:` skills are available, tell the developer and
+offer to run `claude plugin install xh@hoist-ai --scope user`.
 
 ### TypeScript LSP
 
@@ -232,9 +248,10 @@ pnpm lint                 # ESLint + Stylelint
 pnpm lint:code            # ESLint only
 pnpm lint:styles          # Stylelint only
 pnpm typecheck            # tsc --noEmit (not covered by lint)
+pnpm typecheck:local      # Type check against local checkouts, see "Related Repositories"
 pnpm test                 # Vitest unit tests
 pnpm test:watch           # Vitest in watch mode
-pnpm startWithHoist       # Dev server against a sibling ../hoist-react checkout
+pnpm changelog            # Changelog fragments, see "Changelog"
 ```
 
 Rsbuild has no `--env key=value` flag. Pass build-time overrides as `XH_*` environment variables,
@@ -245,19 +262,44 @@ gitignored `client-app/.env.local`.
 
 ```bash
 ./gradlew bootRun                 # Start Grails server on port 8080
+./gradlew test                    # Spock unit tests
 ./gradlew console                 # Grails interactive console
 ./gradlew build                   # Build and test the WAR for deployment
 ```
 
+The build locks its dependencies, in `gradle.lockfile` and `buildscript-gradle.lockfile`. After any
+change to a server dependency, a Gradle plugin, `hoistCoreVersion` or `grailsVersion`, run:
+
+```bash
+XH_CHECKOUTS=off ./gradlew dependencies --write-locks
+```
+
+Commit both lockfiles with the change. Never edit them by hand. Keep the `XH_CHECKOUTS=off` prefix: a
+run against a local hoist-core checkout wipes the lock state.
+
 ### Local Development
 
-Run both at once:
-- Terminal 1: `./gradlew bootRun`
-- Terminal 2: `cd client-app && pnpm start`
+Agents: run the dev servers with `xh-server`, never with `./gradlew bootRun` or `pnpm start`. The
+`dev-servers` skill has the full rules.
+
+```bash
+xh-server start --agent-login     # Start both, with the throwaway login in xh-server.json
+xh-server wait                    # Wait until both are up
+xh-server status                  # Show state and ports
+xh-server logs grails             # Read a log
+xh-server stop
+```
+
+If `xh-server` is not on the `PATH`, use `client-app/node_modules/.bin/xh-server`. It needs a `.env`,
+copied from `.env.template`. It reads the app code from `rootProject.name` in `settings.gradle`, so
+keep that line a literal.
+
+Developers can also run `./gradlew bootRun` in one terminal, and `pnpm start` from `client-app/` in
+another.
 
 The dev server runs on **`http://localhost:3000`**. Each file under `client-app/src/apps/` defines
-an entry point, and its filename (minus the extension) becomes the URL path. If port 3000 is busy,
-Rsbuild serves on the next free port. Stop any old dev server before you start a new one.
+an entry point, and its filename (minus the extension) becomes the URL path. `xh-server` takes
+the next free pair of ports when 3000 or 8080 is busy, so read the ports from its status.
 
 **Primary entry points** (out of the box):
 
@@ -284,6 +326,11 @@ Test the app's own logic: model rules, derived state, data transforms, and the r
 services send. Do not import `Bootstrap.ts` or the entry points in `src/apps/` from a spec, because
 they register libraries and render the app. See "Unit Tests in an App" in hoist-react's
 `docs/unit-testing.md` for the full guide.
+
+Spock runs the server specs in `src/test/groovy`, with Hoist's `hoist-core-test` library. It supplies
+in-memory versions of the config, user, email and other framework services. `UserServiceSpec` is the
+sample. `ControllerSecuritySpec` fails if any controller action has no access annotation. See
+"Testing" in the hoist-core docs (`core:docs/testing.md`).
 
 ### Pre-commit Hooks
 
@@ -320,6 +367,21 @@ such as a hidden constraint, a subtle invariant, or a workaround. Do not explain
 code already says. Do not reference "this PR" or "the X bug" inside comments. Those belong in the
 PR description and go stale quickly.
 
+## Changelog
+
+`CHANGELOG.md` holds the app's release notes, which Hoist shows in-app. Write entries for users: what
+they will notice, in one short past-tense sentence each.
+
+New entries go in a **fragment**, a markdown file in `changelog.d/`, never in `CHANGELOG.md`. A
+release assembles the fragments under the new version and deletes them. Run these from `client-app/`:
+
+- `pnpm changelog add fix "<text>"` adds an entry to the current branch's fragment. Sections are
+  listed in `changelog.d/config.json`, and short names such as `feature`, `fix` and `tech` work.
+- `pnpm changelog check` validates the fragments. The Changelog workflow runs it on each PR.
+- `pnpm changelog release <version>` assembles a release. Review and edit the result, then commit.
+
+The top heading of `CHANGELOG.md` is a bare `## <x.y>-SNAPSHOT - unreleased`. Write nothing under it.
+
 ## Architecture
 
 ### Frontend (`client-app/src/`)
@@ -354,19 +416,13 @@ Components render UI. Services are singleton classes for data fetching and busin
 The server loads environment variables from `.env` (copy `.env.template` to `.env`). It exposes
 them to the app as **instance configs**, readable through
 `io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig('someKey')`. Variable names follow
-`APP_HOISTAPP_*`, where `HOISTAPP` is the uppercased `appCode`. Update this prefix when you rename
-`appCode` per the README's Next Steps.
+`APP_HOISTAPP_*`, where `HOISTAPP` is the uppercased `appCode`. A variable set in the shell wins over
+`.env`.
 
-## Customizing the Template
+## Before Production
 
-The README has the authoritative "Next Steps" checklist. Highlights:
+The README has the full checklist. Highlights:
 
-- Pick a real `appCode` and `appName`. Update `gradle.properties`, `client-app/package.json`,
-  `client-app/rsbuild.config.mjs`, and `client-app/vitest.config.mts`, and rename the
-  `APP_HOISTAPP_*` env vars in `.env` / `.env.template`.
-- Repackage from `io.xh.app` to your real Java package. All of `grails-app/`, `src/main/groovy/`,
-  and `Application.groovy`/`BootStrap.groovy`/`ClusterConfig.groovy`/`LogbackConfig.groovy`
-  reference it.
 - Swap H2 for a real database. Update `runtime.groovy` / `DBConfig.groovy` and `.env`.
 - Replace bootstrap-admin auth with your real auth provider. The Auth0 scaffold in `AuthModel.ts`
   (client) and `AuthenticationService.groovy` (server) is wired but off by default.
@@ -379,7 +435,12 @@ The README has the authoritative "Next Steps" checklist. Highlights:
 XH and Hoist framework developers can check out the framework libraries as sibling directories, to
 develop them inline. App development does **not** need this.
 
-- **`../hoist-core`** - Groovy/Java backend framework. Enable with `runHoistInline=true` in
-  `gradle.properties`.
-- **`../hoist-react`** - React frontend library. Enable with `pnpm startWithHoist` from
-  `client-app/`. hoist-react uses pnpm itself, so an inline checkout needs its own `pnpm install`.
+- **`../hoist-core`** - Groovy/Java backend framework. Enable with `xh-checkouts set hoist-core`.
+- **`../hoist-react`** - React frontend library. Enable with `xh-checkouts set hoist-react`.
+
+`xh-checkouts` records these in the gitignored `xh-checkouts.local.json`. The dev servers, unit tests
+and `pnpm typecheck:local` then build against them. Production builds ignore the file. Do not change
+a developer's checkouts unless asked.
+
+Highcharts stays on the major version that `@xh/hoist` supports. Hoist disables charts at runtime
+with any other, and neither the type check nor the build reports it.

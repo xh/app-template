@@ -7,7 +7,7 @@ import {Icon} from '@xh/hoist/icon';
 import './WorkTab.scss';
 import {filler, span} from '@xh/hoist/cmp/layout';
 import {storeFilterField} from '@xh/hoist/cmp/store';
-import {button} from '@xh/hoist/desktop/cmp/button';
+import {button} from '@xh/hoist/cmp/button';
 
 export const workTab = hoistCmp.factory({
     displayName: 'Work Tab',

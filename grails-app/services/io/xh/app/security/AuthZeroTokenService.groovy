@@ -12,7 +12,7 @@ import static io.xh.hoist.json.JSONParser.parseObject
 import static java.lang.System.currentTimeMillis
 
 /**
- * Decodes and validates ID tokens issues by Auth0, one of the OAuth providers supported "out-of-the-box" by Hoist.
+ * Decodes and validates ID tokens issued by Auth0, one of the OAuth providers supported "out-of-the-box" by Hoist.
  * Included as example of server-side Oauth token validation - your app might or might not use any aspect of this.
  */
 class AuthZeroTokenService extends BaseService {
@@ -119,7 +119,7 @@ class AuthZeroTokenService extends BaseService {
     Map getAdminStats() {
         [
                 config: configForAdminStats('auth0Config'),
-                jwks  : jsonWebKeySet.toJson()
+                jwks  : AuthenticationService.useOAuth ? jsonWebKeySet.toJson() : null
         ]
     }
 }

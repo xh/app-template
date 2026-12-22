@@ -10,6 +10,7 @@ buildscript {
         classpath "org.apache.grails:grails-data-hibernate5"
         classpath "org.apache.grails:grails-gradle-plugins"
     }
+    dependencyLocking { lockAllConfigurations(); lockMode = LockMode.STRICT }
 }
 
 plugins {
@@ -35,6 +36,14 @@ configurations {
         // Ensure any SNAPSHOT dependencies are always resolved to the latest available version.
         resolutionStrategy.cacheChangingModulesFor 0, 'seconds'
     }
+}
+
+// After changing a dependency, run: XH_CHECKOUTS=off ./gradlew dependencies --write-locks
+// Locking applies to packaged builds only. A build with a local checkout of hoist-core, listed in
+// xh-checkouts.local.json, takes its transitive graph from that checkout, which the lock state
+// cannot track.
+if (!gradle.ext.has('xhCheckouts')) {
+    dependencyLocking { lockAllConfigurations(); lockMode = LockMode.STRICT }
 }
 
 springBoot {
@@ -75,11 +84,11 @@ if (parseBoolean(enableHotSwap)) {
 }
 
 dependencies {
-    // If `runHoistInline` is true, `hoistCoreVersion` will be ignored and local hoist-core will be used instead.
+    // A hoist-core checkout in xh-checkouts.local.json replaces this version - see settings.gradle.
     implementation "io.xh:hoist-core:$hoistCoreVersion"
 
     // For server-side JWT validation in `AuthZeroTokenService`.
-    implementation "org.bitbucket.b_c:jose4j:0.9.6"
+    implementation "org.bitbucket.b_c:jose4j:0.9.7"
 
     // Database drivers - H2 for temporary in-memory DB with `USE_H2=true` in .env,
     // MySQL for deployed instances or more stateful local workstation setups.
@@ -90,7 +99,12 @@ dependencies {
     // Stifle dev errors on Macs.
     developmentOnly "io.methvin:directory-watcher:0.19.1"
     console "org.apache.grails:grails-console"
+
+    // Spock unit testing, via Hoist's test-support library - see hoist-core's docs/testing.md.
+    testImplementation "io.xh:hoist-core-test:$hoistCoreVersion"
 }
+
+tasks.withType(Test).configureEach { useJUnitPlatform() }
 
 Map hoistMetaData = [
     'info.xh.appCode': xhAppCode,

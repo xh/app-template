@@ -33,13 +33,24 @@ export class AuthModel extends HoistAuthModel {
 
         // Otherwise proceed with the primary OAuth flow.
         this.client = this.createClient(config);
-        await this.client.initAsync();
+        await this.client.initAsync(ctx);
 
         XH.fetchService.addDefaultHeaders(async opts => {
             if (opts.url.startsWith('http')) return null;
 
-            const idToken = await this.client.getIdTokenAsync();
-            return idToken ? {Authorization: `Bearer ${idToken.value}`} : null;
+            try {
+                const idToken = await this.client.getIdTokenAsync();
+                return idToken ? {Authorization: `Bearer ${idToken.value}`} : null;
+            } catch (e) {
+                if (e.name === 'Auth Expired') {
+                    XH.suspendApp({
+                        reason: 'AUTH_EXPIRED',
+                        message: 'Your authentication has expired.',
+                        exception: e
+                    });
+                }
+                throw e;
+            }
         });
 
         const ret = await this.getAuthStatusFromServerAsync(ctx);

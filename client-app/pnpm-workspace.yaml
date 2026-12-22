@@ -43,23 +43,7 @@ minimumReleaseAgeExclude:
 #     `pnpm install --frozen-lockfile` rejects (ERR_PNPM_OUTDATED_LOCKFILE). It only shows up in
 #     CI - a local install with node_modules present skips the check and says "Already up to date".
 catalog:
-    core-js: ~3.51.0
+    core-js: ~3.52.0
 
 overrides:
     core-js: 'catalog:'
-    # Rspack 2.3.2 and 2.3.3 have SWC minifier bugs that break production builds. 2.3.2 breaks
-    # classes that reference themselves in a static initializer. 2.3.3 leaves Highcharts charts
-    # blank. Rsbuild's own range would otherwise resolve a broken version, so pin it here. Remove
-    # once a fixed Rspack ships - see https://github.com/web-infra-dev/rspack/issues/16695.
-    '@rspack/core': 2.3.1
-
-# react-popper, via Blueprint, still declares react/react-dom peer ranges capped at 18. The app runs
-# React 19 - acknowledge that here rather than surfacing unmet-peer warnings on every install.
-#
-# Vitest's mocker declares an msw 2 peer, but only Vitest's browser mode uses it there. Unit tests
-# run on msw 3, as hoist-react's test kit requires.
-peerDependencyRules:
-    allowedVersions:
-        react: '19'
-        react-dom: '19'
-        '@vitest/mocker>msw': '3'
