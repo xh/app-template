@@ -40,5 +40,10 @@
       },
       "autoUpdate": true
     }
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
   }
 }

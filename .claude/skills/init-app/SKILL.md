@@ -25,7 +25,7 @@ Use what the user already gave you. Ask once for the rest, and suggest a value f
 ## 3. Run the script
 
 ```bash
-node .claude/skills/init-app/init-app.mjs --code acmetrader --name "Acme Trader" --package com.acme.trader
+node .claude/skills/init-app/scripts/init-app.mjs --code acmetrader --name "Acme Trader" --package com.acme.trader
 ```
 
 It renames the app in every config file, doc and env var, moves the server packages, removes the template-only sections of `README.md` and `CLAUDE.md`, and deletes this skill and `upgrade-template`. It commits nothing.

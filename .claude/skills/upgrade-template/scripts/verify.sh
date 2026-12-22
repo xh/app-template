@@ -59,7 +59,7 @@ make_app() {
     done
     cd "$app" && git init -q && git add -A &&
         git -c user.name=verify -c user.email=verify@localhost commit -qnm "Template" &&
-        node .claude/skills/init-app/init-app.mjs \
+        node .claude/skills/init-app/scripts/init-app.mjs \
             --code smoketest --name "Smoke's Test" --package com.acme.smoke &&
         cp .env.template .env
 }

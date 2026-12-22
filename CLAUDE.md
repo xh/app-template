@@ -14,7 +14,7 @@ starts a new Hoist application. Two project skills cover the main tasks:
 
 Text that only the template needs goes between `template:start` and `template:end` comments, in this
 file and in `README.md`. `init-app` removes those blocks. After you add a file that names the app or
-its package, run `.claude/skills/upgrade-template/verify.sh`, which tests a new app end to end.
+its package, run `.claude/skills/upgrade-template/scripts/verify.sh`, which tests a new app end to end.
 
 <!-- template:end -->
 This is a Hoist application. It pairs a Grails 8 / Groovy / Spring Boot backend, built on the

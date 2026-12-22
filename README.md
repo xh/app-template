@@ -12,7 +12,7 @@ for the Grails server and TypeScript client, on recent releases of
    the new app, which runs the `init-app` skill, or run the script yourself:
 
    ```
-   node .claude/skills/init-app/init-app.mjs --code acmetrader --name "Acme Trader" --package com.acme.trader
+   node .claude/skills/init-app/scripts/init-app.mjs --code acmetrader --name "Acme Trader" --package com.acme.trader
    ```
 
    The script needs only Node. It renames the app everywhere, moves the server packages, and removes

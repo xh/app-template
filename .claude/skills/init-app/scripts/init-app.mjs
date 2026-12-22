@@ -3,7 +3,7 @@
  * Turns a fresh copy of the Hoist Application Template into a new app: sets its code, name and
  * package, then deletes the parts that only the template needs, this script included.
  *
- *   node .claude/skills/init-app/init-app.mjs --code acmetrader --name "Acme Trader" \
+ *   node .claude/skills/init-app/scripts/init-app.mjs --code acmetrader --name "Acme Trader" \
  *       --package com.acme.trader
  *
  * Needs Node only, so it runs before any install. Works on a clean git tree and commits nothing,
