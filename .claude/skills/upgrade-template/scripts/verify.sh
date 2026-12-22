@@ -3,6 +3,9 @@
 # Uses the working tree, so it covers uncommitted changes. Writes logs to a temporary folder.
 set -uo pipefail
 
+# Test the released libraries, not any local checkouts.
+export XH_CHECKOUTS=off
+
 root="$(git rev-parse --show-toplevel)"
 tmp="$(mktemp -d)"
 app="$tmp/new-app"
@@ -27,7 +30,7 @@ step() {
 }
 
 pnpm_in() { (cd "$1/client-app" && shift && pnpm "$@"); }
-gradle_in() { (cd "$1" && shift && XH_CHECKOUTS=off ./gradlew "$@"); }
+gradle_in() { (cd "$1" && shift && ./gradlew "$@"); }
 
 checks() {
     local label="$1" dir="$2"

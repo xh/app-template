@@ -34,7 +34,7 @@ It renames the app in every config file, doc and env var, moves the server packa
 
 You have already read these steps, so carry on after the script deletes this file.
 
-1. `git grep -nE "hoistapp|HOISTAPP|io[./]xh[./]app"` finds nothing.
+1. `git grep --untracked -nE "hoistapp|HOISTAPP|io[./]xh[./]app"` finds nothing.
 2. If there is no `.env`, copy `.env.template` to `.env`.
 3. From `client-app/`: `pnpm install`, `pnpm lint`, `pnpm typecheck`, `pnpm test`.
 4. From the root: `./gradlew build`.

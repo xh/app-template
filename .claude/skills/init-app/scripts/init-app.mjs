@@ -83,7 +83,8 @@ function checkRepo() {
         fail('origin is the template itself. Point origin at the new app, or remove it, first.');
     }
     if (git('status', '--porcelain')) fail('the working tree has changes. Commit or stash them first.');
-    if (!fs.readFileSync('gradle.properties', 'utf8').includes(`xhAppCode=${TEMPLATE.code}\n`)) {
+    const props = fs.readFileSync('gradle.properties', 'utf8').split(/\r?\n/);
+    if (!props.includes(`xhAppCode=${TEMPLATE.code}`)) {
         fail('gradle.properties does not have the template app code. Has this app been set up already?');
     }
 }
