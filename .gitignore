@@ -1,3 +1,7 @@
+# Per-developer Claude Code files
+CLAUDE.local.md
+.claude/settings.local.json
+
 # IDE Files (mostly)
 .idea/*
 !/.idea/scopes/
@@ -11,6 +15,11 @@
 .env
 .env.local
 .env.*.local
+
+# Local library checkouts the dev servers build against, and the tsconfig that
+# `xh-checkouts typecheck` writes for them
+/xh-checkouts.local.json
+/client-app/tsconfig.local.json
 
 # Compiled source
 .gradle/

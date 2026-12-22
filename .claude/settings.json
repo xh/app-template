@@ -9,6 +9,14 @@
       "WebFetch",
       "WebSearch",
       "Write",
+      "Skill(xh:clear-writing)",
+      "Skill(xh:dev-servers)",
+      "Skill(xh:hoist-upgrade)",
+      "Skill(xh:onboard-app)",
+      "Skill(xh:right-size)",
+      "Skill(xh:setup-worktree)",
+      "Skill(xh:using-hoist-core-reference)",
+      "Skill(xh:using-hoist-react-reference)",
       "mcp__hoist-docs__*",
       "mcp__ide__getDiagnostics"
     ]
@@ -29,7 +37,13 @@
       "source": {
         "source": "github",
         "repo": "xh/hoist-ai"
-      }
+      },
+      "autoUpdate": true
     }
+  },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
   }
 }

@@ -1,0 +1,8 @@
+{
+    "agentLogin": {
+        "user": "agent@xh.io",
+        "password": "localDevOnly",
+        "note": "in-memory H2 db, password login",
+        "grailsEnv": {"APP_HOISTAPP_USE_H2": "true", "APP_HOISTAPP_USE_PASSWORD_LOGIN": "true"}
+    }
+}

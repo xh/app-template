@@ -1,6 +1,7 @@
 package io.xh.app
 
 import grails.gorm.transactions.Transactional
+import io.xh.app.security.AuthenticationService
 import io.xh.app.security.RoleService
 import io.xh.app.security.User
 import io.xh.hoist.config.ConfigService
@@ -16,6 +17,7 @@ import static io.xh.hoist.util.Utils.*
 
 class BootStrap implements LogSupport {
 
+    AuthenticationService authenticationService
     ConfigService configService
     PrefService prefService
     RoleService roleService
@@ -56,20 +58,6 @@ class BootStrap implements LogSupport {
     private void ensureRequiredConfigsCreated() {
         configService.ensureRequiredConfigsCreated([
                 new ConfigSpec(
-                        name: 'auth0Config',
-                        groupName: 'Security',
-                        valueType: 'json',
-                        defaultValue: [
-                                clientId             : 'YOUR_CLIENT_ID',
-                                audience             : 'YOUR_AUDIENCE',
-                                domain               : 'YOUR_DOMAIN',
-                                authZeroClientOptions: [useCookiesForTransactions: false],
-                                reloginEnabled       : true
-                        ],
-                        clientVisible: false,
-                        note: 'Stub config for example Auth0-based OAuth implementation. Replace with your own values, or remove if not planning to use Auth0.'
-                ),
-                new ConfigSpec(
                         name: 'jsLicenses',
                         groupName: 'Technical',
                         valueType: 'json',
@@ -103,6 +91,8 @@ class BootStrap implements LogSupport {
 
     @Transactional
     private void createLocalAdminUserIfNeeded() {
+        if (!authenticationService.usePasswordLogin) return
+
         String adminUsername = getInstanceConfig('bootstrapAdminUser')
         String adminPassword = getInstanceConfig('bootstrapAdminPassword')
 

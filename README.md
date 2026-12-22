@@ -1,26 +1,53 @@
 # Hoist Application Template
 
-This repository is intended as a minimal starting point for a new Hoist application. It includes
-the boilerplate structure for the Grails + Typescript applications, with recent versions of Hoist
-Core (https://github.com/xh/hoist-core) and Hoist React (https://github.com/xh/hoist-react). See
-these project READMEs for additional info and checkout their CHANGELOGs for the latest releases.
+<!-- template:start -->
+This repository is a minimal starting point for a new Hoist application. It includes the boilerplate
+for the Grails server and TypeScript client, on recent releases of
+[Hoist Core](https://github.com/xh/hoist-core) and [Hoist React](https://github.com/xh/hoist-react).
+
+## Start a New App
+
+1. On GitHub, choose **Use this template** to create the new repo, then clone it.
+2. Set the app's code, name and package. Either open the repo in Claude Code and ask it to set up
+   the new app, which runs the `init-app` skill, or run the script yourself:
+
+   ```
+   node .claude/skills/init-app/scripts/init-app.mjs --code acmetrader --name "Acme Trader" --package com.acme.trader
+   ```
+
+   The script needs only Node. It renames the app everywhere, moves the server packages, and removes
+   the template-only docs and skills, itself included.
+3. Set up your machine and run the app, as described below.
+
+To move the template itself to new Hoist releases, use the `upgrade-template` skill.
+
+<!-- template:end -->
+This is a [Hoist](https://github.com/xh/hoist-react) application, with a Grails server built on
+Hoist Core and a TypeScript client built on Hoist React.
 
 ## Important Caveats
 
-This template is designed to be run immediately "out of the box" after cloning, and so includes a
-few default configurations that would *not* be suitable for running in production, specifically:
+This app runs "out of the box" after cloning, and so includes a few default configurations that are
+*not* suitable for running in production, specifically:
 
 * An in-memory database (H2) is specified. This will allow the app to start, but no changes will be
   persisted. You will quickly wish to connect to a real database, even for local exploration.
     * You will need to add an appropriate JDBC driver (and should remove the H2 dependency) to
       `build.gradle` and update your `.env` with required connection details.
-    * The template `DBConfig.groovy` includes some MySQL-based configuration - contact XH for help
+    * After any change to server dependencies, update the Gradle lockfiles with
+      `XH_CHECKOUTS=off ./gradlew dependencies --write-locks` and commit them.
+    * The included `DBConfig.groovy` includes some MySQL-based configuration - contact XH for help
       modifying this appropriately for use with another database.
 
-* Code to perform OAuth authentication is included with an Auth0 (https://auth0.com/) client, but
-  the default configuration deactivates that and creates a bootstrapped local admin user with a
-  password. You will quickly want to connect to the OAuth provider (or other authentication scheme)
-  of your choice and remove both the bootstrap routine and support for user passwords.
+* The only login is a local admin user with a password, created at startup. The server accepts
+  passwords only when `APP_HOISTAPP_USE_PASSWORD_LOGIN=true`, which `.env.template` sets for local
+  development. Do not set it in production.
+    * Before production, add your OAuth provider or another authentication scheme in `AuthModel.ts`
+      and `AuthenticationService.groovy`. Then remove the bootstrap routine and support for user
+      passwords.
+    * Hoist has clients for Auth0 and Microsoft Entra ID in `@xh/hoist/security`. Your server must
+      validate the tokens they provide. [Toolbox](https://github.com/xh/toolbox) has working
+      examples for both providers.
 
 * AG Grid (https://www.ag-grid.com/) ships with both its Community and Enterprise modules
   registered in `Bootstrap.ts`. Enterprise is **not optional for a standard Hoist app** - the
@@ -34,7 +61,7 @@ few default configurations that would *not* be suitable for running in productio
 
 ## Development Environment Setup
 
-The only local prerequisites for running this template are:
+The local prerequisites are:
 
 * **Java JDK 25** - with `java` on your system PATH or `JAVA_HOME` set to the JDK install location.
     * Many IDEs offer a built-in way to manage JDKs and run projects under a particular JDK. If you
@@ -46,7 +73,7 @@ The only local prerequisites for running this template are:
     * Mac users can use [Homebrew](https://brew.sh/) to install with `brew install openjdk@25`, or
       use SDKMan (https://sdkman.io/) for a more general-purpose JDK manager.
     * Validate by running `java -version` in a terminal.
-* **Node 22.15 or newer + pnpm**
+* **Node 22.18 or newer + pnpm**
     * Install Node from [nodejs.org](https://nodejs.org/en/download/) or via a package manager.
       `client-app/.nvmrc` tracks `lts/*`, so `nvm use` picks a suitable version.
     * pnpm is the package manager, pinned via the `packageManager` field in
@@ -57,7 +84,7 @@ The only local prerequisites for running this template are:
   `client-app/.npmrc` points at the Pro registry but deliberately carries no credential. Add
   `//npm.fontawesome.com/:_authToken=<your-token>` to your `~/.npmrc` before installing.
 
-## Running the Template
+## Running the App
 
 Once you have installed the above and cloned the repo, `cd` into the project directory and run:
 
@@ -99,28 +126,36 @@ As mentioned above, a default local user with password is created by the Bootstr
 can login as `admin@xh.io / admin` and explore the (very minimal) app. Visit
 `http://localhost:3000/admin` to check out the built-in Admin Console.
 
-To run the client unit tests, run `pnpm test` from `client-app`. The sample spec,
-`client-app/src/app/work/WorkModel.spec.ts`, uses Hoist's test kit, which runs Hoist's client
-services against a fake server.
+You can also run both servers in the background with `xh-server start`. It comes with the client
+dependencies, at `client-app/node_modules/.bin/xh-server`, or install it once for all Hoist apps with
+`npm install -g @xh/hoist-cli`. Many developers use IDE run configurations instead.
 
-It is typical for developers to run the above via their IDE - e.g. as IntelliJ "Run Configurations"
-or the equivalent in any IDE of your choice.
+## Tests
+
+* **Client**: run `pnpm test` from `client-app`. The sample spec,
+  `client-app/src/app/work/WorkModel.spec.ts`, uses Hoist's test kit, which runs Hoist's client
+  services against a fake server.
+* **Server**: run `./gradlew test`. The Spock specs in `src/test/groovy` use `hoist-core-test`.
+  `ControllerSecuritySpec` fails if a controller action has no access annotation.
+
+## AI Coding Agents
+
+The repo is set up for Claude Code, and `CLAUDE.md` works for other agents.
+
+* **Hoist Docs** (`.mcp.json`) serves the documentation and API reference for the exact Hoist
+  versions this app uses. It needs `pnpm install` first. Restart Claude Code after the first install
+  and after each Hoist upgrade.
+* **The `xh` plugin** has skills for Hoist development and upgrades. Install it once per machine:
+  `claude plugin install xh@hoist-ai --scope user`. To upgrade Hoist, run `/xh:hoist-upgrade`.
 
 ## Next Steps
 
 * Review the important caveats above, as they cover several immediate items you will want to review
   and adjust around the database, auth, and licensed dependencies.
-* Every Hoist app is given an `appCode` - this repo uses the default value of `hoistapp` which you
-  should change. Likewise with `appName`. Look for these codes in:
-    * `gradle.properties`
-    * `client-app/package.json`
-    * `client-app/rsbuild.config.mjs`
-    * `client-app/vitest.config.mts`
-* After changing your `appCode`, you will need to update your `.env` and `.env.template` to replace
-  `APP_HOISTAPP_XXX` with `APP_YOURCODE_XXX`. (See `InstanceConfigUtils` in Hoist Core for details.)
-* The server-side classes within `grails-app` and `src` have a default package of `io.xh.app`, which
-  you should also change.
-
+* `ClusterConfig.groovy` holds Hazelcast network settings for XH's own AWS environment. Change them
+  before your first deployment.
+* `CHANGELOG.md` holds the release notes that the app shows to its users. Add entries as fragments
+  in `changelog.d/`, not in `CHANGELOG.md` itself. See [`changelog.d/README.md`](changelog.d/README.md).
 * The CI workflow (`.github/workflows/ci.yml`) lints, type-checks, tests, and builds the client, and
   builds and tests the server, on each PR and push to `main`. Add your Font Awesome Pro token to the
   repo's Actions secrets as `FONTAWESOME_PACKAGE_TOKEN` so it can install the client.

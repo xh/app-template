@@ -10,62 +10,35 @@ import jakarta.servlet.http.HttpServletResponse
 import static io.xh.hoist.util.InstanceConfigUtils.getInstanceConfig
 
 /**
- * Sample implementation of Hoist's {@link BaseAuthenticationService} contract for handling
- * authentication. This example is atypical of most application implementations of this service
- * in that it supports a fallback option for local username/password login as well as OAuth.
+ * Implementation of Hoist's {@link BaseAuthenticationService} contract for handling authentication.
+ *
+ * The template supports only a local password login, for use until the app has a real provider.
+ * It is off unless the `usePasswordLogin` instance config is 'true', so that a deployed instance
+ * never accepts passwords by accident.
  */
 @GrailsCompileStatic
 class AuthenticationService extends BaseAuthenticationService  {
 
-    AuthZeroTokenService authZeroTokenService
-    UserService userService
-
-    private String AUTH_HEADER = 'Authorization'
-
-    static boolean getUseOAuth() {
-        getInstanceConfig('useOAuth') != 'false'
+    boolean getUsePasswordLogin() {
+        getInstanceConfig('usePasswordLogin') == 'true'
     }
 
     Map getClientConfig() {
-        useOAuth ?
-            [useOAuth: true, *: authZeroTokenService.getClientConfig()] :
-            [useOAuth: false]
+        [usePasswordLogin: usePasswordLogin]
     }
 
     /**
-     * Evaluate a request to determine if an ID token can be extracted from headers installed by
-     * the client and used to lookup/create and set an app User. This should transparently login
-     * a user who has already authenticated via OAuth on the client when the UI goes to make its
-     * first identity check back to the server.
+     * Identify the user from the request itself, e.g. by validating an OAuth token sent by the client.
+     * Call `setUser()` if successful. Returning true without a user set results in a 401.
      */
     protected boolean completeAuthentication(HttpServletRequest request, HttpServletResponse response) {
-        if (!useOAuth) return true
-
-        String token = request.getHeader(AUTH_HEADER)?.replace('Bearer ', '')
-        TokenValidationResult tokenResult = null
-
-        if (token) {
-            tokenResult = authZeroTokenService.validateToken(token)
-        } else {
-            logTrace("Unable to validate inbound request - no token presented in header")
-        }
-
-        if (tokenResult) {
-            def user = userService.getOrCreateFromTokenResult(tokenResult)
-            setUser(request, user)
-            logDebug('User read from token and set on session', [_username: user.username])
-        } else {
-            logDebug('Invalid token - no user set on session - return 401')
-        }
-
         return true
     }
 
-    /**
-     * Process an interactive password-driven login - not for use by Oauth-sourced users.
-     * Supported for forms-based login to admin client using the admin user created in Bootstrap.
-     */
+    /** Process an interactive password-driven login. */
     boolean login(HttpServletRequest request, String username, String password) {
+        if (!usePasswordLogin) return false
+
         def user = lookupUser(username, password)
         if (user) {
             setUser(request, user)
@@ -79,13 +52,11 @@ class AuthenticationService extends BaseAuthenticationService  {
         return true
     }
 
-
     @Override
     Map getAdminStats() {
         return [
             *: super.getAdminStats(),
-            useOAuth: useOAuth,
-            clientConfig: clientConfig
+            usePasswordLogin: usePasswordLogin
         ]
     }
 
