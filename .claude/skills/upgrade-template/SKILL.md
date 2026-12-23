@@ -21,6 +21,8 @@ Run `/xh:hoist-upgrade` to the latest stable release. It covers hoist-core, hois
 
 Update client packages, pnpm, server libraries, the Gradle wrapper, GitHub Actions and Docker tags. Use the newest **released** Toolbox commit as the reference, not its `develop` head, which tracks SNAPSHOTs.
 
+Finish the client with `pnpm update` in `client-app/`, even when `pnpm outdated` is clean. It refreshes transitive packages, which `pnpm outdated` does not list. Then check that `pnpm update --lockfile-only` leaves `pnpm-lock.yaml` unchanged.
+
 Some traps:
 
 - **Hoist's version caps.** Check `MAX_VERSION` in `kit/highcharts/index.ts` and `kit/ag-grid/index.ts` of the installed `@xh/hoist` before a major bump. Past the cap, Hoist disables charts or grids at runtime, and type checks and builds still pass.
